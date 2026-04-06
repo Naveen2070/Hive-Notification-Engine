@@ -1,0 +1,26 @@
+{{#> layouts/base-layout}}
+<h2>Cinema Status Update</h2>
+<p>Dear Partner,</p>
+<p>Your cinema registration status has been updated:</p>
+{{#ifEquals status "Approved"}}
+<div class="status-approved">
+  <p style="margin: 0;"><strong>Cinema:</strong> {{cinemaName}}</p>
+  <p style="margin: 10px 0 0 0;"><strong>Status:</strong> <span style="color: #28a745; font-weight: bold;">APPROVED</span></p>
+</div>
+<p>Congratulations! Your cinema is now live on The Hive platform. Users can now discover and book tickets at your venue.</p>
+{{/ifEquals}}
+{{#ifEquals status "Rejected"}}
+<div class="status-rejected">
+  <p style="margin: 0;"><strong>Cinema:</strong> {{cinemaName}}</p>
+  <p style="margin: 10px 0 0 0;"><strong>Status:</strong> <span style="color: #dc3545; font-weight: bold;">REJECTED</span></p>
+</div>
+<p>We regret to inform you that your cinema registration was not approved at this time. If you have questions, please contact our support team.</p>
+{{/ifEquals}}
+{{#ifEquals status "Pending"}}
+<div class="status-pending">
+  <p style="margin: 0;"><strong>Cinema:</strong> {{cinemaName}}</p>
+  <p style="margin: 10px 0 0 0;"><strong>Status:</strong> <span style="color: #ffc107; font-weight: bold;">PENDING REVIEW</span></p>
+</div>
+<p>Your cinema is currently under review. We'll notify you once the review is complete.</p>
+{{/ifEquals}}
+{{/layouts/base-layout}}
