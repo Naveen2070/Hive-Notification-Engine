@@ -1,10 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import { ConsumeMessage } from 'amqplib';
 import { RabbitSubscribe } from '@golevelup/nestjs-rabbitmq';
 import { IdentityEmailHandler } from './handlers/identity.handler';
 import { CoreEmailHandler } from './handlers/core.handler';
 import { MovieEmailHandler } from './handlers/movie.handler';
 import type { NotificationEventDto } from '../dto/notification-event.dto';
+
+interface RawMessage {
+  properties: {
+    messageId?: string;
+  };
+}
 
 @Injectable()
 export class NotificationConsumer {
@@ -42,9 +47,9 @@ export class NotificationConsumer {
   })
   async handleMovieEmail(
     msg: NotificationEventDto,
-    raw: ConsumeMessage,
+    raw: RawMessage,
   ): Promise<void> {
-    const messageId = raw.properties.messageId;
+    const messageId = raw.properties.messageId || undefined;
     await this.movieHandler.handle(msg, messageId);
   }
 }

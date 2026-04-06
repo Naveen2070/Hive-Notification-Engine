@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { IIdempotencyStorage } from '../../interfaces/idempotency-storage.interface';
+import type { IIdempotencyStorage } from '../../interfaces/idempotency-storage.interface';
 
 @Injectable()
 export class InMemoryIdempotencyStorage implements IIdempotencyStorage {
@@ -12,17 +12,19 @@ export class InMemoryIdempotencyStorage implements IIdempotencyStorage {
 
   async has(messageId: string): Promise<boolean> {
     const expiresAt = this.cache.get(messageId);
-    if (!expiresAt) return false;
-    if (expiresAt < new Date()) {
+    if (!expiresAt) return Promise.resolve(false);
+    const now = new Date();
+    if (expiresAt < now) {
       this.cache.delete(messageId);
-      return false;
+      return Promise.resolve(false);
     }
-    return true;
+    return Promise.resolve(true);
   }
 
   async set(messageId: string, ttlSeconds = 86400): Promise<void> {
     const expiresAt = new Date(Date.now() + ttlSeconds * 1000);
     this.cache.set(messageId, expiresAt);
+    return Promise.resolve();
   }
 
   private cleanup(): void {

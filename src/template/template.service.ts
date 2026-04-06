@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { ITemplateRenderer } from '../interfaces/template-renderer.interface';
+import type { ITemplateRenderer } from '../interfaces/template-renderer.interface';
 import { create } from 'handlebars';
 import * as fs from 'fs';
 import * as path from 'path';
+
+type HandlebarsTemplateDelegate = (context: unknown) => string;
 
 @Injectable()
 export class TemplateService implements ITemplateRenderer {
@@ -21,11 +23,11 @@ export class TemplateService implements ITemplateRenderer {
     templateCode: string,
     variables: Record<string, string>,
   ): Promise<string> {
-    const template = await this.getTemplate(templateCode);
-    return template(variables);
+    const template = this.getTemplate(templateCode);
+    return Promise.resolve(template(variables));
   }
 
-  private async getTemplate(code: string): Promise<HandlebarsTemplateDelegate> {
+  private getTemplate(code: string): HandlebarsTemplateDelegate {
     if (this.templateCache.has(code)) {
       return this.templateCache.get(code)!;
     }
@@ -50,8 +52,18 @@ export class TemplateService implements ITemplateRenderer {
   }
 
   private registerHelpers(): void {
-    this.hbs.registerHelper('ifEquals', function (arg1, arg2, options) {
-      return arg1 == arg2 ? options.fn(this) : options.inverse(this);
-    });
+    this.hbs.registerHelper(
+      'ifEquals',
+      function (
+        arg1: unknown,
+        arg2: unknown,
+        options: {
+          fn: (ctx: unknown) => string;
+          inverse: (ctx: unknown) => string;
+        },
+      ) {
+        return arg1 == arg2 ? options.fn(this) : options.inverse(this);
+      },
+    );
   }
 }

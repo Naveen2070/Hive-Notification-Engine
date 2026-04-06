@@ -6,7 +6,7 @@ import {
   OnGatewayConnection,
   OnGatewayDisconnect,
 } from '@nestjs/websockets';
-import { Server, Socket } from 'socket.io';
+import { type Server, Socket } from 'socket.io';
 
 @WebSocketGateway({
   namespace: '/notifications',
@@ -18,7 +18,7 @@ export class NotificationGateway
   @WebSocketServer()
   server: Server;
 
-  afterInit(server: Server): void {
+  afterInit(): void {
     console.log('WebSocket Gateway initialized');
   }
 
@@ -32,27 +32,27 @@ export class NotificationGateway
 
   @SubscribeMessage('join_cinema')
   handleJoinCinema(client: Socket, cinemaId: string): void {
-    client.join(`cinema:${cinemaId}`);
+    void client.join(`cinema:${cinemaId}`);
   }
 
   @SubscribeMessage('leave_cinema')
   handleLeaveCinema(client: Socket, cinemaId: string): void {
-    client.leave(`cinema:${cinemaId}`);
+    void client.leave(`cinema:${cinemaId}`);
   }
 
   @SubscribeMessage('join_booking')
   handleJoinBooking(client: Socket, bookingRef: string): void {
-    client.join(`booking:${bookingRef}`);
+    void client.join(`booking:${bookingRef}`);
   }
 
   @SubscribeMessage('leave_booking')
   handleLeaveBooking(client: Socket, bookingRef: string): void {
-    client.leave(`booking:${bookingRef}`);
+    void client.leave(`booking:${bookingRef}`);
   }
 
   @SubscribeMessage('join_user')
   handleJoinUser(client: Socket, userId: string): void {
-    client.join(`user:${userId}`);
+    void client.join(`user:${userId}`);
   }
 
   private emitToRoom(room: string, event: string, data: unknown): void {
